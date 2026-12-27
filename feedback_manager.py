@@ -1,12 +1,4 @@
 # University Workshop Feedback Manager
-# Author: George Amoako
-# Course: CS 101 - Introduction to Programming
-#
-# A small command-line program that:
-#   1. Cleans one raw feedback message with built-in string methods.
-#   2. Writes, reads and appends feedback messages in a text file.
-#   3. Reads files safely using structured exception handling.
-#   4. Counts mentions of the word "great" and writes a short summary.
 
 from pathlib import Path
 
@@ -14,57 +6,34 @@ FEEDBACK_FILE = Path("feedback.txt")
 SUMMARY_FILE = Path("summary.txt")
 
 
-# Question 1: String manipulation
-def clean_feedback(raw: str) -> str:
-    """Clean one raw feedback message.
-
-    Steps:
-      1. Remove leading and trailing whitespace (strip).
-      2. Convert to lowercase (lower).
-      3. Replace "speaker" with "presenter" (replace).
-      4. Collapse runs of whitespace to single spaces (split + join).
-      5. Convert the result to title case (title).
-    """
-    s = raw.strip().lower()
-    s = s.replace("speaker", "presenter")
-    s = " ".join(s.split())
-    return s.title()
+def tidy_comment(raw_comment: str) -> str:
+    text = raw_comment.strip().lower()
+    text = text.replace("speaker", "presenter")
+    text = " ".join(text.split())
+    return text.title()
 
 
-# Question 2: Writing, reading and appending
-def write_feedback(messages, filename=FEEDBACK_FILE):
-    """Write a list of messages to a file, one per line (overwrites)."""
-    with filename.open("w", encoding="utf-8") as file:
+def save_comments(messages, filename=FEEDBACK_FILE):
+    with filename.open("w", encoding="utf-8") as handle:
         for message in messages:
-            file.write(message + "\n")
+            handle.write(message + "\n")
 
 
-def append_feedback(message, filename=FEEDBACK_FILE):
-    """Append a single message to the end of the file."""
-    with filename.open("a", encoding="utf-8") as file:
-        file.write(message + "\n")
+def add_comment(message, filename=FEEDBACK_FILE):
+    with filename.open("a", encoding="utf-8") as handle:
+        handle.write(message + "\n")
 
 
-def print_feedback(filename=FEEDBACK_FILE):
-    """Print each feedback line without trailing newline characters."""
-    with filename.open("r", encoding="utf-8") as file:
-        for line in file:
+def display_comments(filename=FEEDBACK_FILE):
+    with filename.open("r", encoding="utf-8") as handle:
+        for line in handle:
             print(line.strip())
 
 
-# Question 3: Exception handling
-def read_feedback(filename):
-    """Read a file safely with specific exception handling.
-
-    Handles:
-      - FileNotFoundError : the file does not exist.
-      - PermissionError   : the program lacks access rights.
-
-    Always prints "Operation completed." via the finally block.
-    """
+def safe_display(filename):
     try:
-        with open(filename, "r", encoding="utf-8") as file:
-            for line in file:
+        with open(filename, "r", encoding="utf-8") as handle:
+            for line in handle:
                 print(line.strip())
     except FileNotFoundError:
         print("File not found. Please create feedback.txt first.")
@@ -74,25 +43,20 @@ def read_feedback(filename):
         print("Operation completed.")
 
 
-# Question 4: Counting mentions and summary
-def summarize_feedback(filename=FEEDBACK_FILE, summary_filename=SUMMARY_FILE):
-    """Count feedback entries and mentions of 'great' (case-insensitive).
+def write_summary(filename=FEEDBACK_FILE, summary_filename=SUMMARY_FILE):
+    with open(filename, "r", encoding="utf-8") as handle:
+        entries = [line.strip() for line in handle if line.strip()]
 
-    Writes the summary to summary.txt and prints it to the console.
-    """
-    with open(filename, "r", encoding="utf-8") as file:
-        lines = [line.strip() for line in file if line.strip()]
-
-    total = len(lines)
+    total = len(entries)
     great_count = 0
-    for line in lines:
-        if "great" in line.lower():
+    for entry in entries:
+        if entry.lower().find("great") != -1:
             great_count += 1
 
-    with open(summary_filename, "w", encoding="utf-8") as file:
-        file.write("=== Workshop Feedback Summary ===\n")
-        file.write(f"Total Feedback: {total}\n")
-        file.write(f"Mentions of 'Great': {great_count}\n")
+    with open(summary_filename, "w", encoding="utf-8") as handle:
+        handle.write("=== Workshop Feedback Summary ===\n")
+        handle.write(f"Total Feedback: {total}\n")
+        handle.write(f"Mentions of 'Great': {great_count}\n")
 
     print("\n=== Workshop Feedback Summary ===")
     print(f"Total Feedback: {total}")
@@ -100,37 +64,31 @@ def summarize_feedback(filename=FEEDBACK_FILE, summary_filename=SUMMARY_FILE):
 
 
 def main():
-    # Question 1: clean one raw message
-    raw = "   THE SPEAKER   WAS GREAT but THE ROOM WAS    COLD   "
-    cleaned = clean_feedback(raw)
+    raw_comment = "   THE SPEAKER   WAS GREAT but THE ROOM WAS    COLD   "
+    cleaned = tidy_comment(raw_comment)
     print(f"Cleaned feedback: {cleaned}")
 
-    # Question 2: write, read and append
     feedback_list = [
         cleaned,
         "The Slides Were Clear And Helpful",
         "Great Examples And A Lively Discussion",
     ]
 
-    write_feedback(feedback_list)
-
+    save_comments(feedback_list)
     print("\nSaved feedback:")
-    print_feedback()
+    display_comments()
 
-    append_feedback("I Would Love A Longer Question Session")
-
+    add_comment("I Would Love A Longer Question Session")
     print("\nUpdated feedback:")
-    print_feedback()
+    display_comments()
 
-    # Question 3: read files safely
     print("\nSafe read of an existing file:")
-    read_feedback("feedback.txt")
+    safe_display("feedback.txt")
 
     print("\nSafe read of a missing file:")
-    read_feedback("missing_feedback.txt")
+    safe_display("missing_feedback.txt")
 
-    # Question 4: summarize
-    summarize_feedback()
+    write_summary()
 
 
 if __name__ == "__main__":
